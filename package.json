@@ -1,0 +1,21 @@
+{
+  "name": "customereta",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CustomerETA — automatic SMS/email appointment reminders for service businesses.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@11.0.8",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "echo \"[Phase 0] dev: placeholder — Next.js scaffold wired up in Phase 1\" && exit 1",
+    "build": "echo \"[Phase 0] build: placeholder — Next.js build wired up in Phase 1\" && exit 1",
+    "start": "echo \"[Phase 0] start: placeholder — Next.js start wired up in Phase 1\" && exit 1",
+    "test": "echo \"[Phase 0] test: placeholder — Vitest harness wired up in Phase 1\" && exit 0",
+    "lint": "echo \"[Phase 0] lint: placeholder — ESLint wired up in Phase 1\" && exit 0",
+    "typecheck": "echo \"[Phase 0] typecheck: placeholder — tsc wired up in Phase 1\" && exit 0",
+    "test:e2e": "echo \"[Phase 0] test:e2e: placeholder — Playwright wired up in Phase 1\" && exit 1"
+  }
+}
