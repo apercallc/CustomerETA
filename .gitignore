@@ -39,3 +39,4 @@ playwright/.cache/
 .vscode/*
 !.vscode/extensions.json
 *.swp
+/lib/generated/prisma
