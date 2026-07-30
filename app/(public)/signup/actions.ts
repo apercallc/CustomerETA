@@ -49,12 +49,22 @@ export async function registerAction(formData: FormData): Promise<{ error?: stri
         },
       });
     });
-
-    await sendVerificationEmail(email, verificationToken);
-    logger.info({ email }, "user registered");
-    return {};
   } catch (err) {
     captureServerError(err, { where: "registerAction", email });
     return { error: "Unable to create account. Please try again." };
   }
+
+  try {
+    await sendVerificationEmail(email, verificationToken);
+  } catch (err) {
+    // The account was already created and committed above — a failure to send
+    // the verification email is not an account-creation failure. Fail loud
+    // (Sentry + error log) but still report success to the user, since retrying
+    // registration would only hit the duplicate-email branch and leave them stuck.
+    captureServerError(err, { where: "registerAction:sendVerificationEmail", email });
+    logger.error({ email }, "verification email failed to send after account creation");
+  }
+
+  logger.info({ email }, "user registered");
+  return {};
 }

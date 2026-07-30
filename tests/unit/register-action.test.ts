@@ -5,8 +5,13 @@ vi.mock("@/lib/resend", () => ({
   sendVerificationEmail: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("@/lib/sentry", () => ({
+  captureServerError: vi.fn(),
+}));
+
 import { registerAction } from "@/app/(public)/signup/actions";
 import { sendVerificationEmail } from "@/lib/resend";
+import { captureServerError } from "@/lib/sentry";
 
 describe("registerAction", () => {
   afterAll(async () => {
@@ -59,5 +64,33 @@ describe("registerAction", () => {
 
     const result = await registerAction(formData);
     expect(result.error).toBeDefined();
+  });
+
+  it("still reports success when the post-commit verification email fails to send", async () => {
+    vi.mocked(sendVerificationEmail).mockRejectedValueOnce(new Error("Resend API error"));
+
+    const email = `emailfail-${Date.now()}@example.com`;
+    const formData = new FormData();
+    formData.set("email", email);
+    formData.set("password", "correct horse battery staple");
+    formData.set("businessName", "Acme HVAC");
+
+    const result = await registerAction(formData);
+
+    expect(result.error).toBeUndefined();
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      include: { memberships: { include: { business: true } } },
+    });
+    expect(user).not.toBeNull();
+    expect(user?.memberships).toHaveLength(1);
+    expect(user?.memberships[0].role).toBe("OWNER");
+    expect(user?.memberships[0].business.name).toBe("Acme HVAC");
+
+    expect(captureServerError).toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({ where: "registerAction:sendVerificationEmail", email }),
+    );
   });
 });
