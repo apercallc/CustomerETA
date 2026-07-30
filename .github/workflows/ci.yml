@@ -5,12 +5,38 @@ on:
   push:
     branches: [main]
 
-# Minimal for Phase 0: install + lint + typecheck + unit tests.
-# Phase 1 replaces the placeholder package.json scripts with real
-# ESLint / tsc / Vitest invocations and adds Node/Prisma/Playwright setup.
 jobs:
   ci:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: customereta
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/customereta?schema=public
+      REDIS_URL: redis://localhost:6379
+      AUTH_SECRET: ci-test-secret-not-for-production-use-only
+      APP_URL: http://localhost:3000
+      RESEND_API_KEY: re_ci_test_placeholder
+      RESEND_FROM_EMAIL: no-reply@customereta.com
     steps:
       - uses: actions/checkout@v4
 
@@ -28,11 +54,37 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        # NOTE: `pnpm exec` (not `pnpm dlx`) — dlx fetches the latest published
+        # Prisma CLI from the registry (currently 7.x), which rejects this
+        # project's Prisma-6-style `datasource { url = env(...) }` schema
+        # syntax (pinned devDependency is prisma@6.19.3). Verified locally:
+        # `pnpm dlx prisma generate` fails with P1012 schema validation error;
+        # `pnpm exec prisma generate` succeeds using the pinned version.
+        run: pnpm exec prisma generate
+
       - name: Lint
         run: pnpm lint
 
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Unit tests
+      - name: Run migrations
+        # NOTE: intentionally `pnpm exec prisma migrate deploy` directly,
+        # NOT the `db:migrate:deploy` package.json script — that script
+        # wraps the command with `dotenv -e .env.local --`, and
+        # .env.local does not exist in CI (gitignored, local-only).
+        run: pnpm exec prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/customereta?schema=public
+
+      - name: Unit + component tests
         run: pnpm test
+
+# Note: test:e2e (Playwright) is intentionally NOT run in this job — it needs
+# a built app server and Chromium browser binaries, which is a heavier,
+# separate concern (Resend is no longer a blocker since E2E runs with
+# MOCK_EMAIL_SEND=1). Add E2E to CI as a follow-up if the team wants E2E
+# gating PRs; for Phase 1 it's run locally/manually per the plan (todo.md
+# doesn't require E2E in CI for Phase 1, only "Add Playwright; add a first
+# unit test to prove the harness runs in CI").
