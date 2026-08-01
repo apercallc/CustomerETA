@@ -44,5 +44,6 @@ playwright/.cache/
 # Local AI tooling artifacts (Claude Code, Windsurf, etc.)
 .agents/
 .claude/skills/
+.claude/worktrees/
 .windsurf/skills/
 skills-lock.json

@@ -23,6 +23,7 @@ export default [
   //    tooling output, mirrors .gitignore.
   {
     ignores: [
+      "**/.next/**",
       ".next/**",
       "next-env.d.ts",
       "components/ui/**",
@@ -30,6 +31,7 @@ export default [
       "test-results/**",
       "playwright-report/**",
       "blob-report/**",
+      ".claude/**",
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
