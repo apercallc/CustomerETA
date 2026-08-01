@@ -39,3 +39,10 @@ playwright/.cache/
 .vscode/*
 !.vscode/extensions.json
 *.swp
+/lib/generated/prisma
+
+# Local AI tooling artifacts (Claude Code, Windsurf, etc.)
+.agents/
+.claude/skills/
+.windsurf/skills/
+skills-lock.json
