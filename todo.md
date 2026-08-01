@@ -31,20 +31,20 @@ A single, ordered build plan from an empty repo to a production-ready, multi-ten
 
 **Goal:** a deployable Next.js app with auth, multi-tenant data model, Railway pipeline, test infra, and a base UI shell.
 
-- [ ] Scaffold Next.js (App Router) + TypeScript + Tailwind + shadcn/ui.
-- [ ] Add Prisma + PostgreSQL; configure `DATABASE_URL` locally and on Railway.
-- [ ] Add Redis + BullMQ; configure `REDIS_URL`.
-- [ ] Add Auth.js (NextAuth): email/password registration + login, email verification, password reset.
-- [ ] **Data model (multi-tenant from day one):** `Business` (tenant), `User` (membership + role), session scoping. Every future tenant-scoped table references `businessId`.
-- [ ] Session cookies: httpOnly, secure, sameSite; CSRF protection on mutations.
-- [ ] Add Zod; define shared validation schemas + a pattern for validating every route/form input.
-- [ ] Add Vitest + React Testing Library; add Playwright; add a first unit test to prove the harness runs in CI.
-- [ ] Add pino structured logging + Sentry (`SENTRY_DSN`); errors surface, not swallowed.
-- [ ] Add `/health` endpoint (DB + Redis reachability) — Railway health check points here.
-- [ ] Base UI shell: authenticated app layout, public marketing/layout pages placeholder, login/signup pages.
-- [ ] Provision Railway: Postgres service, Redis service, app service, staging environment mirroring prod (minus live credentials).
-- [ ] First deploy to Railway staging; confirm `pnpm build` + health check pass.
-- [ ] **Tests:** auth flows (signup, login, password reset, email verification), session scoping, Zod boundary validation.
+- [x] Scaffold Next.js (App Router) + TypeScript + Tailwind + shadcn/ui.
+- [x] Add Prisma + PostgreSQL; configure `DATABASE_URL` locally and on Railway.
+- [x] Add Redis + BullMQ; configure `REDIS_URL`.
+- [x] Add Auth.js (NextAuth): email/password registration + login, email verification, password reset.
+- [x] **Data model (multi-tenant from day one):** `Business` (tenant), `User` (membership + role), session scoping. Every future tenant-scoped table references `businessId`.
+- [x] Session cookies: httpOnly, secure, sameSite; CSRF protection on mutations.
+- [x] Add Zod; define shared validation schemas + a pattern for validating every route/form input.
+- [x] Add Vitest + React Testing Library; add Playwright; add a first unit test to prove the harness runs in CI.
+- [x] Add pino structured logging + Sentry (`SENTRY_DSN`); errors surface, not swallowed.
+- [x] Add `/health` endpoint (DB + Redis reachability) — Railway health check points here.
+- [x] Base UI shell: authenticated app layout, public marketing/layout pages placeholder, login/signup pages.
+- [ ] Provision Railway: Postgres service, Redis service, app service, staging environment mirroring prod (minus live credentials). _(Task 19 — pending: needs code on `origin/main`; direct push blocked by branch protection, requires a PR + green CI first.)_
+- [ ] First deploy to Railway staging; confirm `pnpm build` + health check pass. _(Task 19 — pending: same blocker as above.)_
+- [x] **Tests:** auth flows (signup, login, password reset, email verification), session scoping, Zod boundary validation.
 
 ## Phase 2 — Customers & Scheduling
 
