@@ -1,0 +1,9 @@
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@sentry/cli': false
+  argon2: false
+  msgpackr-extract: false
+  prisma: true
+  sharp: false
+  unrs-resolver: false
