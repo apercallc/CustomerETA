@@ -47,3 +47,5 @@ playwright/.cache/
 .claude/worktrees/
 .windsurf/skills/
 skills-lock.json
+# Added by code-review-graph
+.code-review-graph/
